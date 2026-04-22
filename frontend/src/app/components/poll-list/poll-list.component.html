@@ -1,0 +1,61 @@
+<div class="poll-list-container">
+  <div class="header-section">
+    <h1>All Polls</h1>
+    <p>Discover and vote on interesting topics</p>
+  </div>
+
+  <div *ngIf="polls.length === 0 && !isLoading" class="no-polls card glass">
+    <div class="empty-state">
+      <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="empty-icon"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+      <h3>No polls available</h3>
+      <p>Be the first one to create a poll!</p>
+      <a routerLink="/polls/new" class="btn btn-primary mt-3">Create Poll</a>
+    </div>
+  </div>
+
+  <div class="polls-grid">
+    <div *ngFor="let poll of polls" class="card poll-card glass" [routerLink]="['/polls', poll.id]">
+      <div class="poll-card-header">
+        <h3 class="poll-question">{{ poll.question }}</h3>
+        <span class="poll-status" [class.expired]="poll.isExpired">
+          {{ poll.isExpired ? 'Ended' : 'Active' }}
+        </span>
+      </div>
+
+      <div class="poll-stats">
+        <div class="stat-item">
+          <span class="stat-value">{{ poll.totalVotes }}</span>
+          <span class="stat-label">Votes</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Ends in:</span>
+          <span class="stat-value text-sm">{{ poll.expirationDateTime | date:'mediumDate' }}</span>
+        </div>
+      </div>
+
+      <div class="poll-preview" *ngIf="poll.choices.length > 0">
+        <div class="preview-choice" *ngFor="let choice of poll.choices | slice:0:2">
+          <div class="choice-text">{{ choice.text }}</div>
+          <div class="choice-bar" [style.width.%]="poll.totalVotes === 0 ? 0 : (choice.voteCount / poll.totalVotes) * 100"></div>
+        </div>
+        <div class="more-choices" *ngIf="poll.choices.length > 2">
+          + {{ poll.choices.length - 2 }} more options
+        </div>
+      </div>
+      
+      <div class="poll-card-footer">
+        <span class="created-date">{{ poll.creationDateTime | date:'mediumDate' }}</span>
+        <button class="btn btn-secondary btn-sm" [routerLink]="['/polls', poll.id]">
+          {{ poll.isExpired ? 'View Results' : 'Vote Now' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="load-more-container" *ngIf="!isLast && polls.length > 0">
+    <button class="btn btn-secondary load-more-btn" (click)="loadMore()" [disabled]="isLoading">
+      <span *ngIf="!isLoading">Load More</span>
+      <span *ngIf="isLoading" class="spinner-small"></span>
+    </button>
+  </div>
+</div>

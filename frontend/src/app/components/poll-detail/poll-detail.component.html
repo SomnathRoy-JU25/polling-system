@@ -1,0 +1,86 @@
+<div class="poll-detail-container">
+  
+  <div *ngIf="isLoading" class="loading-state">
+    <div class="spinner-large"></div>
+  </div>
+
+  <div *ngIf="errorMessage && !isLoading" class="error-state card glass">
+    <h2>Oops!</h2>
+    <p>{{ errorMessage }}</p>
+    <button class="btn btn-primary mt-3" routerLink="/">Go Back</button>
+  </div>
+
+  <div *ngIf="poll && !isLoading" class="card detail-card glass">
+    
+    <div class="poll-header">
+      <div class="meta-top">
+        <span class="status-badge" [class.expired]="poll.isExpired">
+          {{ poll.isExpired ? 'Poll Ended' : 'Active Poll' }}
+        </span>
+        <span class="total-votes">{{ poll.totalVotes }} votes</span>
+      </div>
+      <h1 class="question">{{ poll.question }}</h1>
+      <p class="created-info">Created on {{ poll.creationDateTime | date:'longDate' }}</p>
+    </div>
+
+    <div class="choices-list" [class.results-mode]="poll.selectedChoice || poll.isExpired">
+      
+      <div 
+        *ngFor="let choice of poll.choices" 
+        class="choice-option"
+        [class.selected]="selectedChoiceId === choice.id"
+        [class.voted]="poll.selectedChoice === choice.id"
+        [class.winner]="(poll.selectedChoice || poll.isExpired) && getWinningChoiceId() === choice.id"
+        (click)="selectChoice(choice.id)">
+        
+        <!-- Background fill for results -->
+        <div 
+          class="result-fill" 
+          *ngIf="poll.selectedChoice || poll.isExpired"
+          [style.width.%]="calculatePercentage(choice.voteCount)">
+        </div>
+
+        <div class="choice-content">
+          <div class="choice-left">
+            <div class="radio-circle" *ngIf="!poll.selectedChoice && !poll.isExpired">
+              <div class="radio-inner" *ngIf="selectedChoiceId === choice.id"></div>
+            </div>
+            
+            <svg *ngIf="(poll.selectedChoice || poll.isExpired) && getWinningChoiceId() === choice.id" class="winner-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+            
+            <span class="choice-text">{{ choice.text }}</span>
+          </div>
+          
+          <div class="choice-right" *ngIf="poll.selectedChoice || poll.isExpired">
+            <span class="vote-count">{{ choice.voteCount }} votes</span>
+            <span class="percentage">{{ calculatePercentage(choice.voteCount) }}%</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="action-footer">
+      <div class="left-action">
+        <a routerLink="/" class="back-link">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+          Back to Polls
+        </a>
+      </div>
+      <div class="right-action">
+        <button 
+          *ngIf="!poll.isExpired && !poll.selectedChoice && authService.isAuthenticated()"
+          class="btn btn-primary" 
+          (click)="castVote()"
+          [disabled]="!selectedChoiceId || isVoting">
+          <span *ngIf="!isVoting">Submit Vote</span>
+          <span *ngIf="isVoting" class="spinner"></span>
+        </button>
+
+        <p class="login-prompt" *ngIf="!poll.isExpired && !poll.selectedChoice && !authService.isAuthenticated()">
+          <a routerLink="/login">Log in</a> to vote
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
